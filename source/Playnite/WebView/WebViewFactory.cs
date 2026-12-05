@@ -19,16 +19,19 @@ namespace Playnite.WebView
 
         public IWebView CreateOffscreenView()
         {
+            CefTools.EnsureInitialized();
             return new OffscreenWebView();
         }
 
         public IWebView CreateOffscreenView(WebViewSettings settings)
         {
+            CefTools.EnsureInitialized();
             return new OffscreenWebView(settings);
         }
 
         public IWebView CreateView(int width, int height)
         {
+            CefTools.EnsureInitialized();
             return new WebView(
                 new WebViewSettings() { WindowWidth = width, WindowHeight = height },
                 appSettings.UseCompositionWebViewRenderer);
@@ -36,6 +39,7 @@ namespace Playnite.WebView
 
         public IWebView CreateView(int width, int height, Color background)
         {
+            CefTools.EnsureInitialized();
             return new WebView(
                 new WebViewSettings() { WindowWidth = width, WindowHeight = height, WindowBackground = background },
                 appSettings.UseCompositionWebViewRenderer);
@@ -43,6 +47,7 @@ namespace Playnite.WebView
 
         public IWebView CreateView(WebViewSettings settings)
         {
+            CefTools.EnsureInitialized();
             return new WebView(settings, appSettings.UseCompositionWebViewRenderer);
         }
     }

@@ -10,12 +10,15 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Playnite
 {
     public class CefTools
     {
         private static ILogger logger = LogManager.GetLogger();
+        private static bool traceLogsEnabled;
+        private static bool initializationAttempted;
         public static bool IsInitialized { get; private set; }
 
         private const uint SEM_FAILCRITICALERRORS = 0x0001;
@@ -24,7 +27,42 @@ namespace Playnite
         [DllImport("kernel32.dll")]
         private static extern uint SetErrorMode(uint uMode);
 
-        public static void ConfigureCef(bool traceLogsEnabled)
+        public static void SetTraceLogsEnabled(bool enabled)
+        {
+            traceLogsEnabled = enabled;
+        }
+
+        /// <summary>
+        /// Starts CEF on first use, so the browser processes only exist when a web view is actually needed.
+        /// Initialization and shutdown both happen on the main thread.
+        /// </summary>
+        public static void EnsureInitialized()
+        {
+            if (IsInitialized)
+            {
+                return;
+            }
+
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher != null && !dispatcher.CheckAccess())
+            {
+                dispatcher.Invoke(EnsureInitialized);
+                return;
+            }
+
+            if (!initializationAttempted)
+            {
+                initializationAttempted = true;
+                ConfigureCef();
+            }
+
+            if (!IsInitialized)
+            {
+                throw new InvalidOperationException(ResourceProvider.GetString("LOCCefSharpInitError"));
+            }
+        }
+
+        private static void ConfigureCef()
         {
             // Native faults in CEF processes (e.g. "Breakpoint" assertions) otherwise show a modal
             // Windows error box that must be dismissed with OK. CEF child processes inherit this mode.

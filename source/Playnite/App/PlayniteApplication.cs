@@ -1046,15 +1046,8 @@ namespace Playnite
                 }
             }
 
-            CefTools.ConfigureCef(AppSettings.TraceLogEnabled);
-            if (!CefTools.IsInitialized)
-            {
-                Dialogs.ShowErrorMessage(
-                    ResourceProvider.GetString("LOCCefSharpInitError"),
-                    ResourceProvider.GetString("LOCStartupError"));
-                Quit();
-                return false;
-            }
+            // CEF is started lazily by the first web view, see CefTools.EnsureInitialized.
+            CefTools.SetTraceLogsEnabled(AppSettings.TraceLogEnabled);
 
             try
             {
